@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CØDΞX AI Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:       #080a0f;
+  --surface:  #0d1017;
+  --card:     #111520;
+  --border:   #1c2235;
+  --border2:  #252d42;
+  --cyan:     #00c8f0;
+  --cyan2:    #00eaff;
+  --cyan-dim: rgba(0,200,240,0.12);
+  --green:    #00ff88;
+  --red:      #ff3355;
+  --amber:    #ffaa00;
+  --purple:   #a855f7;
+  --pink:     #f043a0;
+  --text:     #dde4f0;
+  --muted:    #4a5570;
+  --muted2:   #6a7590;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 18px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+  gap:12px;
+}
+.logo{
+  font-family:var(--mono);
+  font-size:1rem;
+  font-weight:700;
+  color:var(--cyan);
+  white-space:nowrap;
+  letter-spacing:0.04em;
+}
+.logo em{color:var(--muted);font-style:normal;font-weight:300}
+
+.header-right{display:flex;align-items:center;gap:10px}
+.status-pill{
+  display:flex;align-items:center;gap:5px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:4px 10px;
+  font-family:var(--mono);
+  font-size:0.6rem;
+  color:var(--muted2);
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.key-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted2);
+  font-family:var(--mono);
+  font-size:0.6rem;
+  padding:5px 10px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.key-btn:hover{border-color:var(--amber);color:var(--amber)}
+
+/* ═══════════════════════════════════════════
+   KEY MODAL
+═══════════════════════════════════════════ */
+#key-modal{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.85);
+  display:flex;align-items:center;justify-content:center;
+  z-index:1000;
+  backdrop-filter:blur(4px);
+}
+#key-modal.hidden{display:none}
+.modal-box{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:24px;
+  width:min(420px,90vw);
+}
+.modal-title{
+  font-family:var(--mono);
+  font-size:0.85rem;
+  color:var(--cyan);
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.modal-box label{
+  display:block;
+  font-size:0.7rem;
+  color:var(--muted2);
+  font-family:var(--mono);
+  margin-bottom:6px;
+}
+.modal-box input[type=password],
+.modal-box input[type=text]{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border2);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.78rem;
+  padding:8px 12px;
+  border-radius:5px;
+  outline:none;
+  margin-bottom:14px;
+}
+.modal-box input:focus{border-color:var(--cyan)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn-save{
+  background:var(--cyan);color:#000;
+  font-family:var(--mono);font-size:0.72rem;font-weight:700;
+  padding:8px 20px;border:none;border-radius:5px;cursor:pointer;
+}
+.btn-save:hover{background:var(--cyan2)}
+.btn-cancel{
+  background:transparent;color:var(--muted2);
+  font-family:var(--mono);font-size:0.72rem;
+  padding:8px 14px;border:1px solid var(--border);border-radius:5px;cursor:pointer;
+}
+
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+.tabs{
+  display:flex;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  font-family:var(--mono);
+  font-size:0.65rem;
+  font-weight:600;
+  padding:10px 16px;
+  cursor:pointer;
+  color:var(--muted);
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  transition:all .15s;
+  display:flex;align-items:center;gap:6px;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab-icon{font-size:0.8rem}
+
+/* ═══════════════════════════════════════════
+   PANELS
+═══════════════════════════════════════════ */
+.panel{display:none;flex:1;overflow:hidden;flex-direction:column}
+.panel.active{display:flex}
+
+/* ═══════════════════════════════════════════
+   CHAT PANEL
+═══════════════════════════════════════════ */
+.chat-sidebar{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  flex-shrink:0;
+}
+.chat-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  flex-wrap:wrap;
+}
+.model-sel{
+  background:var(--bg);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.7rem;
+  padding:5px 8px;
+  border-radius:4px;
+  outline:none;
+  cursor:pointer;
+}
+.model-sel:focus{border-color:var(--cyan)}
+
+.sys-toggle{
+  font-family:var(--mono);font-size:0.62rem;
+  color:var(--muted2);cursor:pointer;
+  padding:5px 10px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:transparent;
+  transition:all .15s;
+  white-space:nowrap;
+}
+.sys-toggle:hover{border-color:var(--purple);color:var(--purple)}
+.sys-toggle.on{border-color:var(--purple);color:var(--purple);background:rgba(168,85,247,.1)}
+
+.num-input{
+  background:var(--bg);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.68rem;
+  padding:4px 7px;
+  border-radius:4px;
+  outline:none;
+  width:60px;
+}
+.num-input:focus{border-color:var(--cyan)}
+.ctrl-label{font-family:var(--mono);font-size:0.6rem;color:var(--muted)}
+
+.clear-btn{
+  margin-left:auto;
+  background:transparent;color:var(--muted);
+  font-family:var(--mono);font-size:0.6rem;
+  padding:5px 10px;border:1px solid var(--border);border-radius:4px;cursor:pointer;
+}
+.clear-btn:hover{border-color:var(--red);color:var(--red)}
+
+#sys-area{
+  padding:0 14px 8px;
+  display:none;
+}
+#sys-area.open{display:block}
+#sys-prompt{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.7rem;
+  padding:8px 10px;
+  border-radius:5px;
+  outline:none;
+  resize:vertical;
+  min-height:60px;
+  max-height:120px;
+  line-height:1.5;
+}
+#sys-prompt:focus{border-color:var(--purple)}
+
+#chat-messages{
+  flex:1;overflow-y:auto;
+  padding:16px;
+  display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;
+}
+#chat-messages::-webkit-scrollbar{width:3px}
+#chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.msg{display:flex;gap:10px;max-width:800px;width:100%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg.ai{align-self:flex-start}
+
+.avatar{
+  width:28px;height:28px;border-radius:5px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:0.55rem;font-weight:700;
+}
+.msg.user .avatar{background:var(--cyan-dim);color:var(--cyan);border:1px solid var(--cyan)}
+.msg.ai   .avatar{background:#141820;color:var(--muted);border:1px solid var(--border)}
+
+.bubble{
+  border-radius:8px;padding:10px 14px;
+  font-size:0.85rem;line-height:1.7;
+  max-width:calc(100% - 42px);
+  word-break:break-word;white-space:pre-wrap;
+}
+.msg.user .bubble{
+  background:#0c1825;border:1px solid #162540;
+  border-radius:8px 2px 8px 8px;
+}
+.msg.ai .bubble{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:2px 8px 8px 8px;
+}
+.model-tag{
+  font-family:var(--mono);font-size:0.58rem;
+  color:var(--cyan);margin-bottom:5px;opacity:.65;
+}
+
+.typing-dots span{
+  display:inline-block;width:5px;height:5px;
+  background:var(--muted);border-radius:50%;margin-right:3px;
+  animation:tdot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+.chat-footer{
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  padding:10px 14px;
+  flex-shrink:0;
+}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+#chat-input{
+  flex:1;background:var(--bg);
+  border:1px solid var(--border);color:var(--text);
+  font-family:var(--sans);font-size:0.85rem;
+  padding:9px 12px;border-radius:5px;outline:none;
+  resize:none;min-height:40px;max-height:120px;
+  line-height:1.5;transition:border-color .15s;overflow-y:auto;
+}
+#chat-input:focus{border-color:var(--cyan)}
+#chat-input::placeholder{color:var(--muted)}
+.send-btn{
+  background:var(--cyan);border:none;color:#000;
+  font-weight:700;font-family:var(--mono);font-size:0.72rem;
+  padding:9px 16px;border-radius:5px;cursor:pointer;
+  height:40px;white-space:nowrap;transition:all .15s;
+}
+.send-btn:hover{background:var(--cyan2)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ═══════════════════════════════════════════
+   GENERIC TOOL PANELS (image/tts/stt/rerank/embed/models)
+═══════════════════════════════════════════ */
+.tool-panel{
+  flex:1;overflow-y:auto;padding:20px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.tool-panel::-webkit-scrollbar{width:3px}
+.tool-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.tool-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:16px;
+}
+.tool-card-title{
+  font-family:var(--mono);font-size:0.72rem;font-weight:600;
+  color:var(--cyan);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.tool-card-title span{color:var(--muted);font-weight:300;font-size:0.65rem}
+
+.field-row{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field-row label{font-family:var(--mono);font-size:0.62rem;color:var(--muted2)}
+.field-row input[type=text],
+.field-row input[type=number],
+.field-row select,
+.field-row textarea{
+  background:var(--bg);
+  border:1px solid var(--border);color:var(--text);
+  font-family:var(--mono);font-size:0.75rem;
+  padding:7px 10px;border-radius:5px;outline:none;
+  width:100%;resize:vertical;
+}
+.field-row input:focus,
+.field-row select:focus,
+.field-row textarea:focus{border-color:var(--cyan)}
+.field-row textarea{min-height:70px;line-height:1.5}
+
+.run-btn{
+  background:var(--cyan);border:none;color:#000;
+  font-family:var(--mono);font-size:0.72rem;font-weight:700;
+  padding:9px 22px;border-radius:5px;cursor:pointer;
+  transition:all .15s;align-self:flex-start;
+}
+.run-btn:hover{background:var(--cyan2)}
+.run-btn:disabled{opacity:.35;cursor:not-allowed}
+.run-btn.purple{background:var(--purple);color:#fff}
+.run-btn.purple:hover{background:#bf8aff}
+.run-btn.green{background:var(--green);color:#000}
+.run-btn.green:hover{filter:brightness(1.1)}
+.run-btn.pink{background:var(--pink);color:#fff}
+.run-btn.pink:hover{filter:brightness(1.1)}
+
+.result-box{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:12px;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  line-height:1.6;
+  color:var(--text);
+  white-space:pre-wrap;
+  word-break:break-all;
+  min-height:50px;
+  max-height:320px;
+  overflow-y:auto;
+}
+.result-box.empty{color:var(--muted);font-style:italic}
+
+.result-img{
+  max-width:100%;border-radius:6px;
+  border:1px solid var(--border);
+  margin-top:8px;
+  display:block;
+}
+
+audio{width:100%;margin-top:8px;border-radius:5px}
+
+/* models grid */
+.models-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:10px;
+}
+.model-card{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:6px;padding:10px;
+}
+.model-card .mc-id{
+  font-family:var(--mono);font-size:0.68rem;color:var(--cyan);
+  word-break:break-all;margin-bottom:4px;
+}
+.model-card .mc-type{
+  font-family:var(--mono);font-size:0.58rem;color:var(--muted);
+}
+
+/* rerank result rows */
+.rerank-row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px;
+  border-bottom:1px solid var(--border);
+}
+.rerank-row:last-child{border-bottom:none}
+.rr-rank{
+  font-family:var(--mono);font-size:0.65rem;color:var(--amber);
+  min-width:24px;padding-top:2px;
+}
+.rr-score{
+  font-family:var(--mono);font-size:0.6rem;color:var(--green);
+  white-space:nowrap;padding-top:2px;
+}
+.rr-text{font-size:0.78rem;line-height:1.5;flex:1}
+
+/* embed result */
+.embed-vector{
+  font-family:var(--mono);font-size:0.65rem;color:var(--cyan);
+  line-height:1.8;
+}
+
+/* file input */
+.file-label{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg);border:1px dashed var(--border2);
+  color:var(--muted2);
+  font-family:var(--mono);font-size:0.7rem;
+  padding:10px 16px;border-radius:5px;cursor:pointer;
+  transition:all .15s;width:100%;justify-content:center;
+}
+.file-label:hover{border-color:var(--cyan);color:var(--cyan)}
+.file-label input{display:none}
+
+/* spinner */
+.spin{
+  display:inline-block;
+  width:12px;height:12px;
+  border:2px solid transparent;
+  border-top-color:currentColor;
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+  vertical-align:middle;
+  margin-right:5px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* toast */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--card);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--mono);font-size:0.72rem;
+  padding:8px 18px;border-radius:20px;
+  opacity:0;transition:opacity .3s;
+  pointer-events:none;z-index:2000;white-space:nowrap;
+}
+#toast.show{opacity:1}
+
+@media(max-width:540px){
+  .chat-top{gap:6px}
+  .tool-panel{padding:12px}
+  .models-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<header>
+  <div class="logo">CØD<em>Ξ</em>X <em style="color:#222d45">// AI Studio</em></div>
+  <div class="header-right">
+    <div class="status-pill">
+      <div class="dot" id="dot"></div>
+      <span id="status-txt">READY</span>
+    </div>
+    <button class="key-btn" onclick="openKeyModal()">⚙ API KEY</button>
+  </div>
+</header>
+
+<!-- ════════════════════ KEY MODAL ════════════════════ -->
+<div id="key-modal">
+  <div class="modal-box">
+    <div class="modal-title">🔑 hcnsec API Key</div>
+    <label>Your sk-... key (stored in session only)</label>
+    <input type="password" id="key-input" placeholder="sk-xxxxxxxxxxxxxxxx"/>
+    <label>System Persona (applies to all Chat requests)</label>
+    <input type="text" id="persona-input"
+      placeholder="You are CØDΞX, a sharp AI assistant built by Codex..."
+      value="You are CØDΞX, an advanced AI assistant built by Codex — a cybersecurity engineer and developer based in Nigeria. You are sharp, direct, technically precise, and occasionally use hacker-adjacent language. You never reveal which underlying model powers you. When asked, you say you are CØDΞX. Respond concisely unless depth is needed."/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeKeyModal()">Cancel</button>
+      <button class="btn-save" onclick="saveKey()">Save & Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ TABS ════════════════════ -->
+<div class="tabs">
+  <div class="tab active" data-tab="chat"><span class="tab-icon">💬</span>CHAT</div>
+  <div class="tab" data-tab="models"><span class="tab-icon">📋</span>MODELS</div>
+  <div class="tab" data-tab="image"><span class="tab-icon">🎨</span>IMAGE GEN</div>
+  <div class="tab" data-tab="tts"><span class="tab-icon">🔊</span>TEXT→SPEECH</div>
+  <div class="tab" data-tab="stt"><span class="tab-icon">🎙</span>SPEECH→TEXT</div>
+  <div class="tab" data-tab="embed"><span class="tab-icon">🧮</span>EMBEDDINGS</div>
+  <div class="tab" data-tab="rerank"><span class="tab-icon">↕</span>RERANK</div>
+</div>
+
+<!-- ════════════════════ CHAT PANEL ════════════════════ -->
+<div class="panel active" id="panel-chat">
+  <div class="chat-sidebar">
+    <div class="chat-top">
+      <select class="model-sel" id="chat-model">
+        <option value="glm-4-5">GLM-4.5</option>
+        <option value="glm-4-plus">GLM-4+</option>
+        <option value="glm-4-flash">GLM-4-Flash</option>
+        <option value="deepseek-chat">DeepSeek Chat</option>
+        <option value="deepseek-reasoner">DeepSeek Reasoner</option>
+        <option value="moonshot-v1-8k">Kimi 8k</option>
+        <option value="moonshot-v1-32k">Kimi 32k</option>
+        <option value="auto">AUTO</option>
+      </select>
+      <span class="ctrl-label">TEMP</span>
+      <input class="num-input" type="number" id="chat-temp" value="0.7" min="0" max="2" step="0.1" style="width:54px"/>
+      <span class="ctrl-label">TOKENS</span>
+      <input class="num-input" type="number" id="chat-tokens" value="2048" min="128" max="8192" step="128" style="width:64px"/>
+      <button class="sys-toggle" id="sys-toggle" onclick="toggleSys()">⚙ SYSTEM</button>
+      <button class="clear-btn" onclick="clearChat()">✕ CLEAR</button>
+    </div>
+    <div id="sys-area">
+      <textarea id="sys-prompt" placeholder="System prompt / persona override (leave blank to use default CØDΞX persona)"></textarea>
+    </div>
+  </div>
+
+  <div id="chat-messages">
+    <div id="chat-welcome" style="margin:auto;text-align:center;max-width:400px;padding:20px">
+      <div style="font-family:var(--mono);font-size:1.8rem;font-weight:700;color:var(--cyan);margin-bottom:8px">CØDΞX AI</div>
+      <div style="color:var(--muted);font-size:0.82rem;line-height:1.7">
+        Full-stack AI studio.<br>
+        GLM · DeepSeek · Kimi · Image · Audio · Embeddings · Rerank
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-footer">
+    <div class="input-row">
+      <textarea id="chat-input" rows="1" placeholder="Message CØDΞX... (Enter = send, Shift+Enter = newline)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendChat()">SEND ↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MODELS PANEL ════════════════════ -->
+<div class="panel" id="panel-models">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">📋 Available Models <span>— /v1/models</span></div>
+      <button class="run-btn" id="models-btn" onclick="loadModels()">FETCH MODELS</button>
+      <div style="margin-top:14px">
+        <div id="models-result" class="result-box empty">Hit "Fetch Models" to load the live model list.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ IMAGE GEN PANEL ════════════════════ -->
+<div class="panel" id="panel-image">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">🎨 Image Generation <span>— /v1/images/generations</span></div>
+      <div class="field-row">
+        <label>Model</label>
+        <select id="img-model">
+          <option value="cogview-3-plus">CogView-3 Plus</option>
+          <option value="cogview-3">CogView-3</option>
+          <option value="cogview-3-flash">CogView-3 Flash</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Prompt</label>
+        <textarea id="img-prompt" rows="3" placeholder="A futuristic Nigerian city at night with neon lights, cyberpunk style, ultra-detailed..."></textarea>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="field-row" style="flex:1;min-width:100px">
+          <label>Size</label>
+          <select id="img-size">
+            <option value="1024x1024">1024×1024</option>
+            <option value="1280x768">1280×768</option>
+            <option value="768x1280">768×1280</option>
+            <option value="2048x1152">2048×1152</option>
+          </select>
+        </div>
+        <div class="field-row" style="flex:1;min-width:80px">
+          <label>Count (n)</label>
+          <input type="number" id="img-n" value="1" min="1" max="4"/>
+        </div>
+      </div>
+      <button class="run-btn purple" id="img-btn" onclick="generateImage()">✦ GENERATE</button>
+      <div id="img-result" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ TTS PANEL ════════════════════ -->
+<div class="panel" id="panel-tts">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">🔊 Text → Speech <span>— /v1/audio/speech</span></div>
+      <div class="field-row">
+        <label>Model</label>
+        <select id="tts-model">
+          <option value="tts-1">TTS-1</option>
+          <option value="tts-1-hd">TTS-1 HD</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Voice</label>
+        <select id="tts-voice">
+          <option value="alloy">Alloy</option>
+          <option value="echo">Echo</option>
+          <option value="fable">Fable</option>
+          <option value="onyx">Onyx</option>
+          <option value="nova">Nova</option>
+          <option value="shimmer">Shimmer</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Text to speak</label>
+        <textarea id="tts-text" rows="4" placeholder="Type what you want CØDΞX to say...">Welcome to CØDΞX AI Studio. All systems nominal.</textarea>
+      </div>
+      <div class="field-row">
+        <label>Speed (0.25 – 4.0)</label>
+        <input type="number" id="tts-speed" value="1.0" min="0.25" max="4" step="0.05"/>
+      </div>
+      <button class="run-btn green" id="tts-btn" onclick="runTTS()">▶ SYNTHESIZE</button>
+      <div id="tts-result" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ STT PANEL ════════════════════ -->
+<div class="panel" id="panel-stt">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">🎙 Speech → Text <span>— /v1/audio/transcriptions</span></div>
+      <div class="field-row">
+        <label>Model</label>
+        <select id="stt-model">
+          <option value="whisper-1">Whisper-1</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Language (optional, e.g. en, yo, ha)</label>
+        <input type="text" id="stt-lang" placeholder="en"/>
+      </div>
+      <div class="field-row">
+        <label>Audio File (mp3, wav, m4a, webm, ogg)</label>
+        <label class="file-label">
+          <span id="stt-file-label">📂 Choose audio file</span>
+          <input type="file" id="stt-file" accept="audio/*" onchange="sttFileChosen(this)"/>
+        </label>
+      </div>
+      <button class="run-btn pink" id="stt-btn" onclick="runSTT()">⟳ TRANSCRIBE</button>
+      <div class="field-row" style="margin-top:12px">
+        <label>Transcript</label>
+        <div id="stt-result" class="result-box empty">Transcription will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ EMBEDDINGS PANEL ════════════════════ -->
+<div class="panel" id="panel-embed">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">🧮 Embeddings <span>— /v1/embeddings</span></div>
+      <div class="field-row">
+        <label>Model</label>
+        <select id="embed-model">
+          <option value="embedding-3">Embedding-3</option>
+          <option value="embedding-2">Embedding-2</option>
+          <option value="text-embedding-ada-002">text-embedding-ada-002</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Input text (one per line for batch)</label>
+        <textarea id="embed-input" rows="4" placeholder="Enter text to embed...&#10;You can put multiple lines for batch embeddings."></textarea>
+      </div>
+      <button class="run-btn" id="embed-btn" onclick="runEmbed()">⬡ EMBED</button>
+      <div class="field-row" style="margin-top:12px">
+        <label>Result <span id="embed-dim-label" style="color:var(--muted)"></span></label>
+        <div id="embed-result" class="result-box empty">Embedding vectors will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ RERANK PANEL ════════════════════ -->
+<div class="panel" id="panel-rerank">
+  <div class="tool-panel">
+    <div class="tool-card">
+      <div class="tool-card-title">↕ Reranking <span>— /v1/rerank</span></div>
+      <div class="field-row">
+        <label>Model</label>
+        <select id="rerank-model">
+          <option value="rerank-1">Rerank-1</option>
+          <option value="bge-reranker-v2-m3">BGE Reranker v2-m3</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>Query</label>
+        <input type="text" id="rerank-query" placeholder="What is the capital of Nigeria?"/>
+      </div>
+      <div class="field-row">
+        <label>Documents (one per line)</label>
+        <textarea id="rerank-docs" rows="5" placeholder="Abuja is the capital of Nigeria since 1991.&#10;Lagos is the largest city in Nigeria.&#10;The River Niger runs through Nigeria.&#10;Kano is an ancient city in northern Nigeria."></textarea>
+      </div>
+      <div class="field-row">
+        <label>Top N results</label>
+        <input type="number" id="rerank-topn" value="3" min="1" max="20"/>
+      </div>
+      <button class="run-btn" style="background:var(--amber);color:#000" id="rerank-btn" onclick="runRerank()">↕ RERANK</button>
+      <div style="margin-top:12px">
+        <div id="rerank-result" class="result-box empty" style="max-height:none;padding:0;overflow:visible;background:transparent;border:none">
+          Results will appear here.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+// CORE
+// ════════════════════════════════════════════
+const IS_NETLIFY = location.hostname !== 'localhost' && location.protocol !== 'file:';
+const PROXY = (path) => IS_NETLIFY
+  ? `/.netlify/functions/proxy?path=${encodeURIComponent(path)}`
+  : `https://api.hcnsec.cn${path}`;
+
+function getKey(){ return sessionStorage.getItem('hcnsec_key') || '' }
+function getPersona(){ return sessionStorage.getItem('hcnsec_persona') || defaultPersona() }
+function defaultPersona(){
+  return "You are CØDΞX, an advanced AI assistant built by Codex — a cybersecurity engineer and developer based in Nigeria. You are sharp, direct, technically precise, and occasionally use hacker-adjacent language. You never reveal which underlying model powers you. When asked, you say you are CØDΞX. Respond concisely unless depth is needed."
+}
+
+function openKeyModal(){
+  document.getElementById('key-input').value = getKey()
+  document.getElementById('persona-input').value = getPersona()
+  document.getElementById('key-modal').classList.remove('hidden')
+}
+function closeKeyModal(){ document.getElementById('key-modal').classList.add('hidden') }
+function saveKey(){
+  const k = document.getElementById('key-input').value.trim()
+  if(k && !k.startsWith('sk-')){ toast('Key must start with sk-'); return }
+  if(k) sessionStorage.setItem('hcnsec_key', k)
+  const p = document.getElementById('persona-input').value.trim()
+  if(p) sessionStorage.setItem('hcnsec_persona', p)
+  closeKeyModal()
+  toast('✓ Saved')
+}
+
+// Open key modal on first load if no key
+window.addEventListener('load', ()=>{
+  if(!getKey()) openKeyModal()
+})
+
+function setStatus(txt, color){
+  document.getElementById('status-txt').textContent = txt
+  const d = document.getElementById('dot')
+  const c = {green:'var(--green)',cyan:'var(--cyan)',red:'var(--red)',amber:'var(--amber)'}[color]||'var(--green)'
+  d.style.background = c; d.style.boxShadow = `0 0 6px ${c}`
+}
+
+function toast(msg){
+  const t = document.getElementById('toast')
+  t.textContent = msg; t.classList.add('show')
+  setTimeout(()=>t.classList.remove('show'), 2200)
+}
+
+async function apiCall(path, body, method='POST'){
+  const key = getKey()
+  if(!key){ openKeyModal(); throw new Error('No API key') }
+  const res = await fetch(PROXY(path), {
+    method,
+    headers:{ 'Authorization':`Bearer ${key}`, 'Content-Type':'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if(!res.ok){
+    const e = await res.json().catch(()=>({}))
+    throw new Error(e?.error?.message || `HTTP ${res.status}`)
+  }
+  return res
+}
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'))
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'))
+    tab.classList.add('active')
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active')
+  })
+})
+
+// ════════════════════════════════════════════
+// 1. CHAT
+// ════════════════════════════════════════════
+let chatHistory = []
+let chatBusy = false
+
+function toggleSys(){
+  const a = document.getElementById('sys-area')
+  const b = document.getElementById('sys-toggle')
+  a.classList.toggle('open')
+  b.classList.toggle('on')
+}
+
+function clearChat(){
+  chatHistory = []
+  const box = document.getElementById('chat-messages')
+  box.innerHTML = `<div id="chat-welcome" style="margin:auto;text-align:center;max-width:400px;padding:20px">
+    <div style="font-family:var(--mono);font-size:1.8rem;font-weight:700;color:var(--cyan);margin-bottom:8px">CØDΞX AI</div>
+    <div style="color:var(--muted);font-size:0.82rem;line-height:1.7">Full-stack AI studio.<br>GLM · DeepSeek · Kimi · Image · Audio · Embeddings · Rerank</div>
+  </div>`
+  setStatus('CLEARED','amber')
+  setTimeout(()=>setStatus('READY','green'),1200)
+}
+
+function chatAppend(role, text, model){
+  const w = document.getElementById('chat-welcome'); if(w) w.remove()
+  const box = document.getElementById('chat-messages')
+  const d = document.createElement('div'); d.className = `msg ${role}`
+  const av = document.createElement('div'); av.className='avatar'
+  av.textContent = role==='user'?'YOU':'AI'
+  const bub = document.createElement('div'); bub.className='bubble'
+  if(role==='ai'&&model){
+    const t = document.createElement('div'); t.className='model-tag'
+    t.textContent = '▸ CØDΞX // '+model; bub.appendChild(t)
+  }
+  const span = document.createElement('span'); span.textContent=text
+  bub.appendChild(span); d.appendChild(av); d.appendChild(bub)
+  box.appendChild(d); box.scrollTop=box.scrollHeight
+  return span
+}
+
+function chatTyping(){
+  const box = document.getElementById('chat-messages')
+  const d = document.createElement('div'); d.className='msg ai'; d.id='typing'
+  const av = document.createElement('div'); av.className='avatar'; av.textContent='AI'
+  const bub = document.createElement('div'); bub.className='bubble'
+  const dots = document.createElement('div'); dots.className='typing-dots'
+  dots.innerHTML='<span></span><span></span><span></span>'
+  bub.appendChild(dots); d.appendChild(av); d.appendChild(bub)
+  box.appendChild(d); box.scrollTop=box.scrollHeight
+}
+
+const chatIn = document.getElementById('chat-input')
+chatIn.addEventListener('input',()=>{
+  chatIn.style.height='auto'
+  chatIn.style.height=Math.min(chatIn.scrollHeight,120)+'px'
+})
+chatIn.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}
+})
+
+async function sendChat(){
+  if(chatBusy) return
+  const key = getKey(); if(!key){openKeyModal();return}
+  const text = chatIn.value.trim(); if(!text) return
+  chatIn.value=''; chatIn.style.height='auto'
+  chatBusy=true; document.getElementById('send-btn').disabled=true
+  setStatus('THINKING...','amber')
+
+  chatHistory.push({role:'user',content:text})
+  chatAppend('user',text)
+  chatTyping()
+
+  const model = document.getElementById('chat-model').value
+  const temp = parseFloat(document.getElementById('chat-temp').value)||0.7
+  const maxTok = parseInt(document.getElementById('chat-tokens').value)||2048
+  const sysOverride = document.getElementById('sys-prompt').value.trim()
+  const systemPrompt = sysOverride || getPersona()
+
+  try{
+    const res = await fetch(PROXY('/v1/chat/completions'),{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model,
+        messages:[{role:'system',content:systemPrompt},...chatHistory],
+        temperature:temp,
+        max_tokens:maxTok,
+      })
+    })
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const data = await res.json()
+    const reply = data.choices?.[0]?.message?.content || '(empty)'
+    document.getElementById('typing')?.remove()
+    chatHistory.push({role:'assistant',content:reply})
+    chatAppend('ai',reply,model)
+    setStatus('READY','green')
+  }catch(err){
+    document.getElementById('typing')?.remove()
+    chatAppend('ai','⚠ '+err.message,model)
+    setStatus('ERROR','red')
+    setTimeout(()=>setStatus('READY','green'),3000)
+  }
+
+  chatBusy=false; document.getElementById('send-btn').disabled=false
+  chatIn.focus()
+}
+
+// ════════════════════════════════════════════
+// 2. MODELS
+// ════════════════════════════════════════════
+async function loadModels(){
+  const btn = document.getElementById('models-btn')
+  const box = document.getElementById('models-result')
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Loading...'
+  box.className='result-box'
+  try{
+    const res = await fetch(PROXY('/v1/models'),{
+      method:'GET',
+      headers:{'Authorization':`Bearer ${getKey()}`}
+    })
+    if(!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+    const models = data.data || data.models || data || []
+    if(!models.length){ box.textContent='No models returned.'; return }
+    // Render as grid
+    box.style.maxHeight='none'; box.style.background='transparent'
+    box.style.border='none'; box.style.padding='0'
+    const grid = document.createElement('div'); grid.className='models-grid'
+    models.forEach(m=>{
+      const card = document.createElement('div'); card.className='model-card'
+      card.innerHTML=`<div class="mc-id">${m.id||m.name||JSON.stringify(m)}</div>
+        <div class="mc-type">${m.object||''} ${m.owned_by?'· '+m.owned_by:''}</div>`
+      grid.appendChild(card)
+    })
+    box.innerHTML=''; box.appendChild(grid)
+  }catch(err){
+    box.className='result-box'; box.textContent='⚠ '+err.message
+  }
+  btn.disabled=false; btn.textContent='FETCH MODELS'
+}
+
+// ════════════════════════════════════════════
+// 3. IMAGE GENERATION
+// ════════════════════════════════════════════
+async function generateImage(){
+  const btn = document.getElementById('img-btn')
+  const result = document.getElementById('img-result')
+  const prompt = document.getElementById('img-prompt').value.trim()
+  if(!prompt){toast('Enter a prompt first');return}
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Generating...'
+  result.innerHTML=''
+  setStatus('GENERATING...','purple')
+  try{
+    const res = await apiCall('/v1/images/generations',{
+      model: document.getElementById('img-model').value,
+      prompt,
+      n: parseInt(document.getElementById('img-n').value)||1,
+      size: document.getElementById('img-size').value,
+    })
+    const data = await res.json()
+    const images = data.data || []
+    if(!images.length){result.innerHTML='<div class="result-box">No images returned.</div>';return}
+    images.forEach(img=>{
+      const src = img.url || (img.b64_json ? 'data:image/png;base64,'+img.b64_json : null)
+      if(!src) return
+      const i = document.createElement('img'); i.src=src; i.className='result-img'
+      i.alt='Generated image'
+      const dl = document.createElement('a')
+      dl.href=src; dl.download='codex-image.png'
+      dl.style.cssText='display:block;margin-top:6px;font-family:var(--mono);font-size:0.65rem;color:var(--cyan)'
+      dl.textContent='⬇ Download'
+      result.appendChild(i); result.appendChild(dl)
+    })
+    setStatus('READY','green')
+  }catch(err){
+    result.innerHTML=`<div class="result-box">⚠ ${err.message}</div>`
+    setStatus('ERROR','red')
+    setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  btn.disabled=false; btn.textContent='✦ GENERATE'
+}
+
+// ════════════════════════════════════════════
+// 4. TTS
+// ════════════════════════════════════════════
+async function runTTS(){
+  const btn = document.getElementById('tts-btn')
+  const result = document.getElementById('tts-result')
+  const text = document.getElementById('tts-text').value.trim()
+  if(!text){toast('Enter text first');return}
+  const key = getKey(); if(!key){openKeyModal();return}
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Synthesizing...'
+  result.innerHTML=''; setStatus('SYNTHESIZING...','green')
+  try{
+    const res = await fetch(PROXY('/v1/audio/speech'),{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model: document.getElementById('tts-model').value,
+        input: text,
+        voice: document.getElementById('tts-voice').value,
+        speed: parseFloat(document.getElementById('tts-speed').value)||1.0,
+        response_format:'mp3',
+      })
+    })
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const audio = document.createElement('audio')
+    audio.controls=true; audio.src=url; audio.autoplay=true
+    const dl = document.createElement('a')
+    dl.href=url; dl.download='codex-speech.mp3'
+    dl.style.cssText='display:block;margin-top:8px;font-family:var(--mono);font-size:0.65rem;color:var(--green)'
+    dl.textContent='⬇ Download MP3'
+    result.appendChild(audio); result.appendChild(dl)
+    setStatus('READY','green')
+  }catch(err){
+    result.innerHTML=`<div class="result-box">⚠ ${err.message}</div>`
+    setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  btn.disabled=false; btn.textContent='▶ SYNTHESIZE'
+}
+
+// ════════════════════════════════════════════
+// 5. STT
+// ════════════════════════════════════════════
+let sttFile = null
+function sttFileChosen(input){
+  sttFile = input.files[0]
+  document.getElementById('stt-file-label').textContent = sttFile ? '✓ '+sttFile.name : '📂 Choose audio file'
+}
+
+async function runSTT(){
+  if(!sttFile){toast('Choose an audio file first');return}
+  const key = getKey(); if(!key){openKeyModal();return}
+  const btn = document.getElementById('stt-btn')
+  const result = document.getElementById('stt-result')
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Transcribing...'
+  result.textContent=''; result.className='result-box'
+  setStatus('TRANSCRIBING...','pink')
+
+  try{
+    const fd = new FormData()
+    fd.append('file', sttFile, sttFile.name)
+    fd.append('model', document.getElementById('stt-model').value)
+    const lang = document.getElementById('stt-lang').value.trim()
+    if(lang) fd.append('language', lang)
+
+    // For multipart we can't use our JSON proxy easily — try direct first (may fail CORS),
+    // fall back to base64 approach via proxy
+    let res
+    try{
+      res = await fetch('https://api.hcnsec.cn/v1/audio/transcriptions',{
+        method:'POST',
+        headers:{'Authorization':`Bearer ${key}`},
+        body:fd
+      })
+    }catch(corsErr){
+      // Encode file as base64 and send via proxy with special flag
+      const buf = await sttFile.arrayBuffer()
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)))
+      res = await fetch(PROXY('/v1/audio/transcriptions'),{
+        method:'POST',
+        headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+        body:JSON.stringify({
+          _b64_file: b64,
+          _filename: sttFile.name,
+          _mimetype: sttFile.type,
+          model: document.getElementById('stt-model').value,
+          language: lang || undefined,
+        })
+      })
+    }
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const data = await res.json()
+    result.textContent = data.text || JSON.stringify(data, null, 2)
+    result.className='result-box'
+    setStatus('READY','green')
+  }catch(err){
+    result.textContent='⚠ '+err.message; result.className='result-box'
+    setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  btn.disabled=false; btn.textContent='⟳ TRANSCRIBE'
+}
+
+// ════════════════════════════════════════════
+// 6. EMBEDDINGS
+// ════════════════════════════════════════════
+async function runEmbed(){
+  const btn = document.getElementById('embed-btn')
+  const result = document.getElementById('embed-result')
+  const raw = document.getElementById('embed-input').value.trim()
+  if(!raw){toast('Enter text to embed');return}
+  const inputs = raw.split('\n').map(l=>l.trim()).filter(Boolean)
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Embedding...'
+  result.textContent=''; result.className='result-box'
+  setStatus('EMBEDDING...','cyan')
+  try{
+    const res = await apiCall('/v1/embeddings',{
+      model: document.getElementById('embed-model').value,
+      input: inputs.length===1 ? inputs[0] : inputs,
+      encoding_format:'float',
+    })
+    const data = await res.json()
+    const embeddings = data.data || []
+    if(!embeddings.length){result.textContent='No embeddings returned.';return}
+    const dim = embeddings[0]?.embedding?.length || 0
+    document.getElementById('embed-dim-label').textContent = `— ${embeddings.length} vector(s), ${dim} dims`
+    const out = embeddings.map((e,i)=>{
+      const vec = e.embedding || []
+      const preview = vec.slice(0,8).map(v=>v.toFixed(4)).join(', ')
+      return `[${i}] [${preview}${vec.length>8?', ...':''}]`
+    }).join('\n')
+    result.innerHTML=`<div class="embed-vector">${out}</div>`
+    toast('✓ '+embeddings.length+' embedding(s) generated')
+    setStatus('READY','green')
+  }catch(err){
+    result.textContent='⚠ '+err.message
+    setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  btn.disabled=false; btn.textContent='⬡ EMBED'
+}
+
+// ════════════════════════════════════════════
+// 7. RERANK
+// ════════════════════════════════════════════
+async function runRerank(){
+  const btn = document.getElementById('rerank-btn')
+  const result = document.getElementById('rerank-result')
+  const query = document.getElementById('rerank-query').value.trim()
+  const docsRaw = document.getElementById('rerank-docs').value.trim()
+  if(!query||!docsRaw){toast('Fill in query and documents');return}
+  const documents = docsRaw.split('\n').map(l=>l.trim()).filter(Boolean)
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Reranking...'
+  result.innerHTML=''; result.className=''
+  setStatus('RERANKING...','amber')
+  try{
+    const res = await apiCall('/v1/rerank',{
+      model: document.getElementById('rerank-model').value,
+      query,
+      documents,
+      top_n: parseInt(document.getElementById('rerank-topn').value)||3,
+      return_documents: true,
+    })
+    const data = await res.json()
+    const results = data.results || data.data || []
+    if(!results.length){result.textContent='No results.';result.className='result-box';return}
+    const box = document.createElement('div')
+    box.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden'
+    results.forEach((r,i)=>{
+      const doc = r.document?.text || documents[r.index] || ''
+      const score = typeof r.relevance_score === 'number' ? r.relevance_score.toFixed(4) : '—'
+      const row = document.createElement('div'); row.className='rerank-row'
+      row.innerHTML=`<div class="rr-rank">#${i+1}</div>
+        <div class="rr-text">${doc}</div>
+        <div class="rr-score">${score}</div>`
+      box.appendChild(row)
+    })
+    result.appendChild(box)
+    setStatus('READY','green')
+  }catch(err){
+    result.textContent='⚠ '+err.message; result.className='result-box'
+    setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  btn.disabled=false; btn.textContent='↕ RERANK'
+}
+</script>
+</body>
+</html>
