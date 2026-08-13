@@ -689,12 +689,22 @@ audio{width:100%;margin-top:8px;border-radius:5px}
       <div class="field-row">
         <label>Voice</label>
         <select id="tts-voice">
-          <option value="alloy">Alloy</option>
-          <option value="echo">Echo</option>
-          <option value="fable">Fable</option>
-          <option value="onyx">Onyx</option>
-          <option value="nova">Nova</option>
-          <option value="shimmer">Shimmer</option>
+          <optgroup label="── StepAudio 2.5 Voices ──">
+            <option value="cove" selected>Cove (Male, calm)</option>
+            <option value="ember">Ember (Female, warm)</option>
+            <option value="breeze">Breeze (Female, bright)</option>
+            <option value="grove">Grove (Male, deep)</option>
+            <option value="ripple">Ripple (Female, gentle)</option>
+            <option value="brook">Brook (Male, clear)</option>
+          </optgroup>
+          <optgroup label="── OpenAI-style (fallback) ──">
+            <option value="alloy">Alloy</option>
+            <option value="echo">Echo</option>
+            <option value="fable">Fable</option>
+            <option value="onyx">Onyx</option>
+            <option value="nova">Nova</option>
+            <option value="shimmer">Shimmer</option>
+          </optgroup>
         </select>
       </div>
       <div class="field-row">
@@ -976,13 +986,26 @@ async function sendChat(){
     setStatus('READY','green')
   }catch(err){
     document.getElementById('typing')?.remove()
-    chatAppend('ai','⚠ '+err.message,model)
+    chatAppend('ai', friendlyError(err.message), model)
     setStatus('ERROR','red')
     setTimeout(()=>setStatus('READY','green'),3000)
   }
 
   chatBusy=false; document.getElementById('send-btn').disabled=false
   chatIn.focus()
+}
+
+function friendlyError(msg) {
+  if (msg.includes('额度已不足') || msg.includes('quota') || msg.includes('insufficient')) {
+    return '⚠ Monthly token quota exhausted for this model.\n\n→ Try switching to a different model in the dropdown\n→ Or top up credits at: api.hcnsec.cn/console\n→ Note: some models have per-model quotas — try glm-5.2 or Qwen3.6-27B'
+  }
+  if (msg.includes('channel') || msg.includes('distributor')) {
+    return '⚠ Model not available on your account tier.\n\nSuggested alternatives: deepseek-v4-flash · glm-5.2 · auto'
+  }
+  if (msg.includes('voice_id') || msg.includes('voice')) {
+    return '⚠ Voice ID not supported by this TTS model.\n\nUse StepAudio voices: cove · ember · breeze · grove · ripple · brook'
+  }
+  return '⚠ ' + msg
 }
 
 // ════════════════════════════════════════════
@@ -1095,7 +1118,7 @@ async function runTTS(){
     result.appendChild(audio); result.appendChild(dl)
     setStatus('READY','green')
   }catch(err){
-    result.innerHTML=`<div class="result-box">⚠ ${err.message}</div>`
+    result.innerHTML=`<div class="result-box" style="white-space:pre-wrap">${friendlyError(err.message)}</div>`
     setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
   }
   btn.disabled=false; btn.textContent='▶ SYNTHESIZE'
