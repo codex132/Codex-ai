@@ -514,6 +514,80 @@ audio{width:100%;margin-top:8px;border-radius:5px}
   .tool-panel{padding:12px}
   .models-grid{grid-template-columns:1fr 1fr}
 }
+
+/* ── Markdown rendering ── */
+.md { font-size:0.85rem; line-height:1.75; }
+.md strong { color:#e2e8f0; font-weight:600; }
+.md em { color:#a0aec0; font-style:italic; }
+.md-h2 { font-family:var(--mono); font-size:0.95rem; font-weight:700; color:var(--cyan); margin:14px 0 6px; }
+.md-h3 { font-family:var(--mono); font-size:0.82rem; font-weight:600; color:var(--cyan2); margin:10px 0 4px; }
+.md-ul, .md-ol { padding-left:18px; margin:6px 0; }
+.md-ul li, .md-ol li { margin-bottom:3px; }
+
+.code-block {
+  background:#060810;
+  border:1px solid var(--border2);
+  border-radius:6px;
+  margin:10px 0;
+  overflow:hidden;
+  position:relative;
+}
+.code-lang {
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:0.58rem;
+  color:var(--cyan);
+  padding:4px 10px;
+  border-bottom:1px solid var(--border);
+  background:#0a0d16;
+  text-transform:uppercase;
+}
+.copy-btn {
+  position:absolute; top:4px; right:8px;
+  background:transparent;
+  border:1px solid var(--border2);
+  color:var(--muted2);
+  font-family:var(--mono);
+  font-size:0.58rem;
+  padding:3px 8px;
+  border-radius:3px;
+  cursor:pointer;
+}
+.copy-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+.code-block pre {
+  padding:10px 12px;
+  overflow-x:auto;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  line-height:1.6;
+  color:#c9d3e8;
+  margin:0;
+  white-space:pre;
+}
+.inline-code {
+  background:#0a0d18;
+  border:1px solid var(--border);
+  color:var(--cyan);
+  font-family:var(--mono);
+  font-size:0.78em;
+  padding:1px 5px;
+  border-radius:3px;
+}
+
+.continue-btn {
+  display:inline-block;
+  margin-top:10px;
+  background:transparent;
+  border:1px dashed var(--border2);
+  color:var(--muted2);
+  font-family:var(--mono);
+  font-size:0.62rem;
+  padding:5px 12px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all .15s;
+}
+.continue-btn:hover { border-color:var(--cyan); color:var(--cyan); }
 </style>
 </head>
 <body>
@@ -597,7 +671,7 @@ audio{width:100%;margin-top:8px;border-radius:5px}
       <span class="ctrl-label">TEMP</span>
       <input class="num-input" type="number" id="chat-temp" value="0.7" min="0" max="2" step="0.1" style="width:54px"/>
       <span class="ctrl-label">TOKENS</span>
-      <input class="num-input" type="number" id="chat-tokens" value="2048" min="128" max="8192" step="128" style="width:64px"/>
+      <input class="num-input" type="number" id="chat-tokens" value="4096" min="128" max="8192" step="128" style="width:64px"/>
       <button class="sys-toggle" id="sys-toggle" onclick="toggleSys()">⚙ SYSTEM</button>
       <button class="clear-btn" onclick="clearChat()">✕ CLEAR</button>
     </div>
@@ -911,6 +985,47 @@ function clearChat(){
   setTimeout(()=>setStatus('READY','green'),1200)
 }
 
+// Simple markdown renderer: code blocks, inline code, bold, italic, headers, lists
+function renderMarkdown(text) {
+  const div = document.createElement('div')
+  div.className = 'md'
+  // Escape HTML first
+  let html = text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  // Fenced code blocks ```lang\n...\n```
+  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const l = lang ? `<span class="code-lang">${lang}</span>` : ''
+    const copyId = 'cb'+Math.random().toString(36).slice(2,7)
+    return `<div class="code-block">${l}<button class="copy-btn" onclick="copyCode('${copyId}')">copy</button><pre id="${copyId}">${code.trimEnd()}</pre></div>`
+  })
+  // Inline code `...`
+  html = html.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h3 class="md-h3">$1</h3>')
+  html = html.replace(/^## (.+)$/gm,  '<h2 class="md-h2">$1</h2>')
+  html = html.replace(/^# (.+)$/gm,   '<h1 class="md-h2">$1</h1>')
+  // Bold **text**
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  // Italic *text*
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>')
+  // Bullet lists
+  html = html.replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
+  html = html.replace(/(<li>[\s\S]+?<\/li>)/g, '<ul class="md-ul">$1</ul>')
+  // Numbered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<oli>$1</oli>')
+  html = html.replace(/(<oli>[\s\S]+?<\/oli>)/g, m => '<ol class="md-ol">'+m.replace(/<\/?oli>/g, m2 => m2==='<oli>'?'<li>':'</li>')+'</ol>')
+  // Line breaks (double newline = paragraph break)
+  html = html.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>')
+  div.innerHTML = html
+  return div
+}
+
+function copyCode(id) {
+  const el = document.getElementById(id)
+  if(!el) return
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('✓ Copied'))
+}
+
 function chatAppend(role, text, model){
   const w = document.getElementById('chat-welcome'); if(w) w.remove()
   const box = document.getElementById('chat-messages')
@@ -922,10 +1037,53 @@ function chatAppend(role, text, model){
     const t = document.createElement('div'); t.className='model-tag'
     t.textContent = '▸ CØDΞX // '+model; bub.appendChild(t)
   }
-  const span = document.createElement('span'); span.textContent=text
-  bub.appendChild(span); d.appendChild(av); d.appendChild(bub)
+  if(role==='ai'){
+    bub.appendChild(renderMarkdown(text))
+    // Continue button in case response was cut off
+    const fin = data => data.choices?.[0]?.finish_reason
+    const continueBtn = document.createElement('button')
+    continueBtn.className = 'continue-btn'
+    continueBtn.textContent = '↩ Continue response'
+    continueBtn.onclick = () => { continueBtn.remove(); sendContinue() }
+    bub.appendChild(continueBtn)
+  } else {
+    const span = document.createElement('span'); span.textContent=text
+    bub.appendChild(span)
+  }
+  d.appendChild(av); d.appendChild(bub)
   box.appendChild(d); box.scrollTop=box.scrollHeight
-  return span
+  return bub
+}
+
+async function sendContinue(){
+  if(chatBusy) return
+  const key = getKey(); if(!key){openKeyModal();return}
+  chatBusy=true; document.getElementById('send-btn').disabled=true
+  setStatus('CONTINUING...','amber')
+  chatHistory.push({role:'user', content:'Continue exactly where you left off, no repetition.'})
+  chatTyping()
+  const model = document.getElementById('chat-model').value
+  const maxTok = parseInt(document.getElementById('chat-tokens').value)||4096
+  const systemPrompt = document.getElementById('sys-prompt').value.trim() || getPersona()
+  try{
+    const res = await fetch(PROXY('/v1/chat/completions'),{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+      body:JSON.stringify({ model, messages:[{role:'system',content:systemPrompt},...chatHistory], max_tokens:maxTok })
+    })
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const data = await res.json()
+    const reply = data.choices?.[0]?.message?.content || '(empty)'
+    document.getElementById('typing')?.remove()
+    chatHistory.push({role:'assistant',content:reply})
+    chatAppend('ai', reply, model)
+    setStatus('READY','green')
+  }catch(err){
+    document.getElementById('typing')?.remove()
+    chatAppend('ai', friendlyError(err.message), model)
+    setStatus('ERROR','red'); setTimeout(()=>setStatus('READY','green'),3000)
+  }
+  chatBusy=false; document.getElementById('send-btn').disabled=false
 }
 
 function chatTyping(){
